@@ -88,8 +88,8 @@ const ContactSection = () => {
               <div>
                 <h3 className="font-semibold text-lg text-foreground mb-1">Office Hours</h3>
                 <p className="text-muted-foreground">
-                  Monday - Saturday: 10:00 AM - 6:00 PM<br />
-                  Sunday: Closed
+                  Monday - Friday: 9:00 AM - 6:00 PM<br />
+                  Saturday & Sunday: Closed
                 </p>
               </div>
             </div>

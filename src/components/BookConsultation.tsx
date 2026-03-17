@@ -19,27 +19,75 @@ const BookConsultation = () => {
   const { toast } = useToast();
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     age: "",
     gender: "",
+    message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  
+  const updateField = (field: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    setIsSubmitted(true);
-    toast({
-      title: "Consultation Booked",
-      description: "Our team will contact you within 24 hours.",
-    });
+    console.log("Submitting Data:", formData); 
 
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({ name: "", email: "", phone: "", age: "", gender: "" });
-    }, 3000);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/send-consultation", //change 
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to send");
+      }
+
+      setIsSubmitted(true);
+
+      toast({
+        title: "Consultation Booked",
+        description: "Our team will contact you within 24 hours.",
+      });
+
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          age: "",
+          gender: "",
+          message: "",
+        });
+      }, 3000);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -49,7 +97,6 @@ const BookConsultation = () => {
     >
       <div className="container mx-auto px-4 relative z-10" ref={ref}>
         <div className="max-w-4xl mx-auto">
-          {/* Heading */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -70,7 +117,6 @@ const BookConsultation = () => {
             </p>
           </motion.div>
 
-          {/* Form Card */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -97,14 +143,13 @@ const BookConsultation = () => {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
+
                     <div>
-                      <Label className="text-indigo-900">
-                        Full Name *
-                      </Label>
+                      <Label className="text-indigo-900">Full Name *</Label>
                       <Input
                         value={formData.name}
                         onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
+                          updateField("name", e.target.value)
                         }
                         required
                         placeholder="Your full name"
@@ -113,14 +158,12 @@ const BookConsultation = () => {
                     </div>
 
                     <div>
-                      <Label className="text-indigo-900">
-                        Email Address *
-                      </Label>
+                      <Label className="text-indigo-900">Email Address *</Label>
                       <Input
                         type="email"
                         value={formData.email}
                         onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
+                          updateField("email", e.target.value)
                         }
                         required
                         placeholder="you@example.com"
@@ -129,14 +172,12 @@ const BookConsultation = () => {
                     </div>
 
                     <div>
-                      <Label className="text-indigo-900">
-                        Phone Number *
-                      </Label>
+                      <Label className="text-indigo-900">Phone Number *</Label>
                       <Input
                         type="tel"
                         value={formData.phone}
                         onChange={(e) =>
-                          setFormData({ ...formData, phone: e.target.value })
+                          updateField("phone", e.target.value)
                         }
                         required
                         placeholder="+91 XXXXX XXXXX"
@@ -145,14 +186,12 @@ const BookConsultation = () => {
                     </div>
 
                     <div>
-                      <Label className="text-indigo-900">
-                        Age *
-                      </Label>
+                      <Label className="text-indigo-900">Age *</Label>
                       <Input
                         type="number"
                         value={formData.age}
                         onChange={(e) =>
-                          setFormData({ ...formData, age: e.target.value })
+                          updateField("age", e.target.value)
                         }
                         required
                         min="18"
@@ -164,12 +203,11 @@ const BookConsultation = () => {
                   </div>
 
                   <div>
-                    <Label className="text-indigo-900">
-                      Gender *
-                    </Label>
+                    <Label className="text-indigo-900">Gender *</Label>
                     <Select
+                      value={formData.gender}
                       onValueChange={(value) =>
-                        setFormData({ ...formData, gender: value })
+                        updateField("gender", value)
                       }
                       required
                     >
@@ -180,14 +218,37 @@ const BookConsultation = () => {
                         <SelectItem value="male">Male</SelectItem>
                         <SelectItem value="female">Female</SelectItem>
                         <SelectItem value="other">Other</SelectItem>
-                        <SelectItem value="prefer-not">Prefer not to say</SelectItem>
+                        <SelectItem value="prefer-not">
+                          Prefer not to say
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
-                  <Button variant="gold" size="xl" className="w-full">
+                  <div>
+                    <Label className="text-indigo-900">Message</Label>
+                    <textarea
+                      name="message"
+                      value={formData.message}
+                      onChange={(e) =>
+                        updateField("message", e.target.value)
+                      }
+                      rows={4}
+                      placeholder="Your Message"
+                      className="w-full mt-2 bg-indigo/5 border border-indigo/20 rounded-md px-4 py-3 focus:outline-none focus:border-gold"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+
+                    variant="gold"
+                    size="xl"
+                    className="w-full"
+                    disabled={isLoading}
+                  >
                     <Calendar className="w-5 h-5" />
-                    Book Free Consultation
+                    {isLoading ? "Sending..." : "Book Free Consultation"}
                     <Send className="w-5 h-5" />
                   </Button>
 
